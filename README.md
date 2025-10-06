@@ -1,4 +1,4 @@
-# micro-cache
+# Micro Cache
 
 Distributed HTTP cache service implemented in Rust. Nodes participate in a consistent hash ring and forward requests to the node responsible for each key. The service supports both in-memory and persistent (sled) storage backends.
 
@@ -77,6 +77,16 @@ Each node announces the full cluster membership on startup. A request sent to an
 ### Replication
 
 To persist each key on multiple nodes, start every node with the same `--replication-factor` value (for example `--replication-factor 2`). The cache forwards write and delete operations to the full replica set while reads go to the primary owner selected by the hash ring. The replication factor must not exceed the number of nodes in the cluster.
+
+### Helper Script (sled-backed cluster)
+
+Use the provided helper to launch three sled-backed nodes with persistent state:
+
+```bash
+./scripts/run_cluster.sh
+```
+
+The script builds the release binary, creates per-node data directories under `./data`, and starts the processes in the background. Press `Ctrl+C` to stop all nodes together. Override the replication factor at launch with `REPLICATION_FACTOR=3 ./scripts/run_cluster.sh`.
 
 ## API Usage
 Store a value (raw request body is cached as bytes):
